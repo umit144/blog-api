@@ -12,6 +12,8 @@ import (
 	"github.com/google/uuid"
 )
 
+var slugRegex = regexp.MustCompile("[^a-z0-9]+")
+
 type PostHandler interface {
 	GetPostHandler(c *fiber.Ctx) error
 	CreatePostHandler(c *fiber.Ctx) error
@@ -118,8 +120,7 @@ func (h *postHandler) CreatePostHandler(c *fiber.Ctx) error {
 
 	// Generate slug
 	slug := strings.ToLower(post.Title)
-	reg, _ := regexp.Compile("[^a-z0-9]+")
-	slug = reg.ReplaceAllString(slug, "-")
+	slug = slugRegex.ReplaceAllString(slug, "-")
 	post.Slug = strings.Trim(slug, "-")
 
 	createdPost, err := h.postRepository.Create(post)
@@ -174,8 +175,7 @@ func (h *postHandler) UpdatePostHandler(c *fiber.Ctx) error {
 
 	// Generate slug
 	slug := strings.ToLower(post.Title)
-	reg, _ := regexp.Compile("[^a-z0-9]+")
-	slug = reg.ReplaceAllString(slug, "-")
+	slug = slugRegex.ReplaceAllString(slug, "-")
 	post.Slug = strings.Trim(slug, "-")
 
 	updatedPost, err := h.postRepository.Update(id, post)

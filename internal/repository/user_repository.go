@@ -155,13 +155,27 @@ func (repo userRepository) Update(id string, user types.User) (*types.User, erro
 		return nil, fmt.Errorf("a user with email %s already exists", user.Email)
 	}
 
-	sql, args, err := sq.Update("users").
+	q := sq.Update("users").
 		Set("name", user.Name).
 		Set("lastname", user.Lastname).
 		Set("email", user.Email).
 		Where(sq.Eq{"id": id}).
-		PlaceholderFormat(sq.Dollar).
-		ToSql()
+		PlaceholderFormat(sq.Dollar)
+
+	if user.GoogleID != "" {
+		q = q.Set("google_id", user.GoogleID)
+	}
+	if user.ProfilePicture != "" {
+		q = q.Set("profile_picture", user.ProfilePicture)
+	}
+	if user.AuthProvider != "" {
+		q = q.Set("auth_provider", user.AuthProvider)
+	}
+	if !user.UpdatedAt.IsZero() {
+		q = q.Set("updated_at", user.UpdatedAt)
+	}
+
+	sql, args, err := q.ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("error creating SQL for Update: %v", err)
 	}

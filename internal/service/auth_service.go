@@ -16,8 +16,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-var secretKey []byte = []byte(os.Getenv("JWT_SECRET"))
-
 type authService struct {
 	userRepository repository.UserRepository
 }
@@ -36,6 +34,7 @@ func NewAuthService(userRepository repository.UserRepository) AuthService {
 }
 
 func (s *authService) ParseToken(tokenString string) (*types.User, error) {
+	secretKey := []byte(os.Getenv("JWT_SECRET"))
 	token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
 		return secretKey, nil
 	})
@@ -63,6 +62,10 @@ func (s *authService) Login(email string, password string) (*string, *types.User
 	user, err := s.userRepository.FindByEmail(email)
 	if err != nil {
 		return nil, nil, err
+	}
+
+	if user.Password == "" {
+		return nil, nil, fmt.Errorf("account uses external authentication, please sign in with your provider")
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))

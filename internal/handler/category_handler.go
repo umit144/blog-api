@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"go-blog/internal/repository"
 	"go-blog/internal/types"
-	"regexp"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -83,8 +82,7 @@ func (h *categoryHandler) CreateCategoryHandler(c *fiber.Ctx) error {
 
 	// Generate slug
 	slug := strings.ToLower(category.Title)
-	reg, _ := regexp.Compile("[^a-z0-9]+")
-	slug = reg.ReplaceAllString(slug, "-")
+	slug = slugRegex.ReplaceAllString(slug, "-")
 	category.Slug = strings.Trim(slug, "-")
 
 	createdCategory, err := h.categoryRepository.Create(category)

@@ -447,16 +447,12 @@ func (repo postRepository) generateUniqueSlug(baseSlug string) (string, error) {
 	counter := 1
 
 	for {
-		query := sq.Select("EXISTS(SELECT 1 FROM posts WHERE slug = ?)").
-			PlaceholderFormat(sq.Dollar)
-
-		sql, args, err := query.ToSql()
-		if err != nil {
-			return "", fmt.Errorf("error creating SQL for slug check: %v", err)
-		}
-
 		var exists bool
-		err = repo.db.QueryRowContext(context.Background(), sql, append(args, slug)...).Scan(&exists)
+		err := repo.db.QueryRowContext(
+			context.Background(),
+			"SELECT EXISTS(SELECT 1 FROM posts WHERE slug = $1)",
+			slug,
+		).Scan(&exists)
 		if err != nil {
 			return "", fmt.Errorf("error checking slug existence: %v", err)
 		}

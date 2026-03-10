@@ -1,11 +1,7 @@
 package server
 
 import (
-	"os"
-
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/cors"
-	"github.com/gofiber/fiber/v2/middleware/logger"
 
 	"go-blog/internal/database"
 	"go-blog/internal/handler"
@@ -49,17 +45,6 @@ func New() *FiberServer {
 		fileHandler:     handler.NewFileHandler(fileService),
 		authService:     authService,
 	}
-
-	server.Use(logger.New(logger.Config{
-		Format: "[${time}] ${status} - ${latency} ${method} ${url}\n",
-	}))
-
-	server.Use(cors.New(cors.Config{
-		AllowOrigins:     os.Getenv("CLIENT_URL"),
-		AllowMethods:     "GET,POST,HEAD,PUT,DELETE,PATCH,OPTIONS",
-		AllowHeaders:     "Origin, Content-Type, Accept",
-		AllowCredentials: true,
-	}))
 
 	return server
 }

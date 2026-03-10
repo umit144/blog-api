@@ -13,10 +13,13 @@ func main() {
 
 	server := server.New()
 
-	server.RegisterFiberRoutes()
 	server.RegisterFiberMiddlewares()
-	port, _ := strconv.Atoi(os.Getenv("PORT"))
-	err := server.Listen(fmt.Sprintf(":%d", port))
+	server.RegisterFiberRoutes()
+	port, err := strconv.Atoi(os.Getenv("PORT"))
+	if err != nil {
+		panic(fmt.Sprintf("invalid PORT value: %s", err))
+	}
+	err = server.Listen(fmt.Sprintf(":%d", port))
 	if err != nil {
 		panic(fmt.Sprintf("cannot start server: %s", err))
 	}
